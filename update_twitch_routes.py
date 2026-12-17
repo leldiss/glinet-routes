@@ -104,10 +104,10 @@ def build():
     lookup = DIRECT_DOMAINS | direct_names | REQUIRED_HOSTS | {"www.bongacams.com", "www.bonga22.com"}
     excluded = direct_networks(lookup)
     networks.extend(ip_network(address) for address in TWITCH_MEDIA_IPV4)
-    networks.extend(ip_network(address) for address in HOME_HOSTS_IPV4)
     routed_networks = list(route_networks(networks, excluded))
     print(f"{len(routed_domains)} domains, {len(routed_networks)} IPv4 prefixes; {len(excluded)} direct prefixes checked")
-    return "\n".join([*sorted(routed_domains), *map(str, routed_networks)]) + "\n"
+    home = sorted(f"{address}/32" for address in HOME_HOSTS_IPV4)
+    return "\n".join([*home, *sorted(routed_domains), *map(str, routed_networks)]) + "\n"
 
 
 if __name__ == "__main__":

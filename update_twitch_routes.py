@@ -32,6 +32,7 @@ KG_GOVERNMENT = {
     "sot.kg", "prokuror.kg", "okmot.kg", "minfin.kg", "darek.kg", "infocom.kg", "cadastre.kg",
     "ombudsman.kg",
 }
+SHORTEST_HOST_PREFIX = 24
 HOME_HOSTS_IPV4 = {"192.168.7.170"}
 DIRECT_DOMAINS = {
     "bonga22.com", "bongacams.com", "bcicdn.com", "bcrncdn.com", "bcvcdn.com",
@@ -104,6 +105,7 @@ def build():
     lookup = DIRECT_DOMAINS | direct_names | REQUIRED_HOSTS | {"www.bongacams.com", "www.bonga22.com"}
     excluded = direct_networks(lookup)
     networks.extend(ip_network(address) for address in TWITCH_MEDIA_IPV4)
+    networks = [n.supernet(new_prefix=SHORTEST_HOST_PREFIX) if n.prefixlen > SHORTEST_HOST_PREFIX else n for n in networks]
     routed_networks = list(route_networks(networks, excluded))
     print(f"{len(routed_domains)} domains, {len(routed_networks)} IPv4 prefixes; {len(excluded)} direct prefixes checked")
     home = sorted(f"{address}/32" for address in HOME_HOSTS_IPV4)

@@ -26,6 +26,12 @@ TWITCH_VIDEO = {
 TWITCH_MEDIA_IPV4 = {
     "3.72.149.63", "52.222.136.45", "108.138.7.121", "13.249.228.63", "3.174.46.33",
 }
+KG_GOVERNMENT = {
+    "gov.kg", "salyk.kg", "esf.salyk.kg", "med.kg", "ndb.med.kg", "tunduk.kg", "socfond.kg",
+    "customs.kg", "nbkr.kg", "kenesh.kg", "president.kg", "srs.kg", "foms.kg", "stat.kg",
+    "sot.kg", "prokuror.kg", "okmot.kg", "minfin.kg", "darek.kg", "infocom.kg", "cadastre.kg",
+    "ombudsman.kg",
+}
 DIRECT_DOMAINS = {
     "bonga22.com", "bongacams.com", "bcicdn.com", "bcrncdn.com", "bcvcdn.com",
     "bgicdn.com", "i.edge3710.net", "xvideos.com", "xvideos-cdn.com",
@@ -89,6 +95,7 @@ def build():
         raise ValueError("Incomplete source subscription")
 
     domains.update(twitch_domains())
+    domains.update(KG_GOVERNMENT)
     direct_names = {d for d in domains if not DIRECT_DOMAINS.isdisjoint(suffixes(d))}
     # A positive list also cannot keep a parent rule that captures an excluded child.
     direct_parents = {parent for d in DIRECT_DOMAINS for parent in suffixes(d)}

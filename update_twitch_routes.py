@@ -1,7 +1,7 @@
 """Derive a GL.iNet subscription with Twitch video over VPN and direct site exceptions."""
 
 import socket
-from ipaddress import IPv4Address, collapse_addresses, ip_network
+from ipaddress import IPv4Address, ip_network
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from urllib.request import urlopen
@@ -32,9 +32,6 @@ KG_GOVERNMENT = {
     "sot.kg", "prokuror.kg", "okmot.kg", "minfin.kg", "darek.kg", "infocom.kg", "cadastre.kg",
     "ombudsman.kg",
 }
-ROUTER_SET_SIZE = 65536
-NETWORK_BUDGET = 50000
-WIDEST_MERGE_PREFIX = 24
 HOME_HOSTS_IPV4 = {"192.168.7.170"}
 DIRECT_DOMAINS = {
     "bonga22.com", "bongacams.com", "bcicdn.com", "bcrncdn.com", "bcvcdn.com",
@@ -91,37 +88,6 @@ def direct_networks(hosts):
     return networks
 
 
-def merge_dense(networks, cost):
-    current = {(int(n.network_address), n.prefixlen): n.num_addresses for n in networks}
-    for prefix in range(31, WIDEST_MERGE_PREFIX - 1, -1):
-        size = 1 << (32 - prefix)
-        blocks = {}
-        for (address, length), covered in current.items():
-            if length > prefix:
-                blocks.setdefault(address & ~(size - 1), []).append((address, length, covered))
-        for start, items in blocks.items():
-            covered = sum(item[2] for item in items)
-            if len(items) > 1 and size - covered <= cost * (len(items) - 1):
-                for address, length, _ in items:
-                    del current[(address, length)]
-                current[(start, prefix)] = covered
-    return [ip_network((address, length)) for address, length in current]
-
-
-def fit_budget(networks):
-    exact = list(collapse_addresses(networks))
-    before = sum(n.num_addresses for n in exact)
-    cost, result = 0, exact
-    while len(result) > NETWORK_BUDGET:
-        cost = cost * 2 or 1
-        if cost > 256:
-            raise ValueError("The network list does not fit the router set")
-        result = merge_dense(exact, cost)
-    extra = sum(n.num_addresses for n in result) - before
-    print(f"{len(exact)} exact prefixes -> {len(result)}, {extra} extra addresses, {ROUTER_SET_SIZE - len(result)} set entries left for domains")
-    return result
-
-
 def build():
     entries = (ROOT / "routes-xray.txt").read_text(encoding="ascii").splitlines()
     domains = {v for v in entries if "/" not in v}
@@ -138,7 +104,6 @@ def build():
     lookup = DIRECT_DOMAINS | direct_names | REQUIRED_HOSTS | {"www.bongacams.com", "www.bonga22.com"}
     excluded = direct_networks(lookup)
     networks.extend(ip_network(address) for address in TWITCH_MEDIA_IPV4)
-    networks = fit_budget(networks)
     routed_networks = list(route_networks(networks, excluded))
     print(f"{len(routed_domains)} domains, {len(routed_networks)} IPv4 prefixes; {len(excluded)} direct prefixes checked")
     home = sorted(f"{address}/32" for address in HOME_HOSTS_IPV4)

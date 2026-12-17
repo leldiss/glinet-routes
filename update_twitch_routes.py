@@ -32,6 +32,7 @@ KG_GOVERNMENT = {
     "sot.kg", "prokuror.kg", "okmot.kg", "minfin.kg", "darek.kg", "infocom.kg", "cadastre.kg",
     "ombudsman.kg",
 }
+HOME_HOSTS_IPV4 = {"192.168.7.170"}
 DIRECT_DOMAINS = {
     "bonga22.com", "bongacams.com", "bcicdn.com", "bcrncdn.com", "bcvcdn.com",
     "bgicdn.com", "i.edge3710.net", "xvideos.com", "xvideos-cdn.com",
@@ -103,6 +104,7 @@ def build():
     lookup = DIRECT_DOMAINS | direct_names | REQUIRED_HOSTS | {"www.bongacams.com", "www.bonga22.com"}
     excluded = direct_networks(lookup)
     networks.extend(ip_network(address) for address in TWITCH_MEDIA_IPV4)
+    networks.extend(ip_network(address) for address in HOME_HOSTS_IPV4)
     routed_networks = list(route_networks(networks, excluded))
     print(f"{len(routed_domains)} domains, {len(routed_networks)} IPv4 prefixes; {len(excluded)} direct prefixes checked")
     return "\n".join([*sorted(routed_domains), *map(str, routed_networks)]) + "\n"
